@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#c8860a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Menyu" />
+  <meta name="description" content="Restoran QR Menyusu" />
+  <title>Restoran Menyusu</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <style>
+    :root {
+      --bg: #0f0700;
+      --bg2: #1a0e00;
+      --card: #1f1200;
+      --card2: #261600;
+      --gold: #c8860a;
+      --gold2: #f0a830;
+      --gold3: #ffe08a;
+      --text: #f5e6c8;
+      --text2: #d4c09a;
+      --text3: #a89070;
+      --green: #4caf50;
+      --red: #e53935;
+      --border: rgba(200,134,10,0.25);
+      --shadow: 0 4px 20px rgba(0,0,0,0.6);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      min-height: 100vh;
+      overscroll-behavior: none;
+    }
+
+    /* ── HEADER ── */
+    .site-header {
+      background: linear-gradient(135deg, #1a0e00 0%, #2a1800 50%, #1a0e00 100%);
+      border-bottom: 2px solid var(--gold);
+      padding: 20px 16px 14px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 20px rgba(200,134,10,0.3);
+    }
+    .site-header h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--gold2), var(--gold3), var(--gold2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+    .site-header p {
+      color: var(--text3);
+      font-size: 0.75rem;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── NAV TABS ── */
+    .nav-wrapper {
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      position: sticky;
+      top: 88px;
+      z-index: 99;
+    }
+    .nav-wrapper::-webkit-scrollbar { display: none; }
+    .nav-tabs {
+      display: flex;
+      gap: 0;
+      min-width: max-content;
+      padding: 0 8px;
+    }
+    .nav-tab {
+      flex-shrink: 0;
+      padding: 12px 16px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text3);
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .nav-tab.active {
+      color: var(--gold2);
+      border-bottom-color: var(--gold2);
+    }
+    .nav-tab:active { opacity: 0.7; }
+
+    /* ── MAIN ── */
+    main { padding: 16px; max-width: 600px; margin: 0 auto; }
+
+    /* ── SECTION ── */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ── CATEGORY HEADER ── */
+    .cat-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 24px 0 12px;
+    }
+    .cat-header:first-child { margin-top: 8px; }
+    .cat-icon { font-size: 1.4rem; }
+    .cat-header h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gold2);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      flex: 1;
+    }
+    .cat-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+    }
+
+    /* ── MENU ITEM CARD ── */
+    .menu-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s, box-shadow 0.15s;
+      will-change: transform;
+    }
+    .menu-item:active { transform: scale(0.98); box-shadow: var(--shadow); }
+    .item-info { flex: 1; min-width: 0; }
+    .item-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .item-desc {
+      font-size: 0.75rem;
+      color: var(--text3);
+      margin-top: 2px;
+    }
+    .item-price {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--gold2);
+      white-space: nowrap;
+      background: rgba(200,134,10,0.12);
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid rgba(200,134,10,0.3);
+    }
+    .item-price-dash {
+      font-size: 0.8rem;
+      color: var(--text3);
+      white-space: nowrap;
+    }
+
+    /* ── SET CARDS ── */
+    .set-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .set-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .set-card:active { transform: scale(0.97); }
+    .set-card.expanded { grid-column: 1/-1; }
+    .set-card-header {
+      background: linear-gradient(135deg, var(--gold), #8b5e0a);
+      padding: 10px 14px;
+      text-align: center;
+    }
+    .set-card-header h3 { font-size: 1rem; font-weight: 800; color: #fff; }
+    .set-card-header p { font-size: 0.7rem; color: rgba(255,255,255,0.85); margin-top: 2px; }
+    .set-card-price {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: #fff;
+      display: block;
+      margin-top: 4px;
+    }
+    .set-card-items { padding: 12px 14px; }
+    .set-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(200,134,10,0.1);
+      font-size: 0.82rem;
+    }
+    .set-item-row:last-child { border-bottom: none; }
+    .set-item-name { color: var(--text2); }
+    .set-item-qty {
+      color: var(--gold3);
+      font-weight: 600;
+      font-size: 0.75rem;
+      background: rgba(200,134,10,0.15);
+      padding: 2px 7px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    /* ── HOOKAH SET CARDS ── */
+    .hookah-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .hookah-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .hookah-header {
+      background: linear-gradient(135deg, #3a1060, #6a1090);
+      padding: 10px 14px;
+      text-align: center;
+    }
+    .hookah-header h3 { font-size: 0.95rem; font-weight: 800; color: #fff; }
+    .hookah-header .hookah-price {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #e0b0ff;
+      display: block;
+      margin-top: 3px;
+    }
+    .hookah-items { padding: 10px 12px; }
+    .hookah-item {
+      font-size: 0.8rem;
+      color: var(--text2);
+      padding: 3px 0;
+      border-bottom: 1px solid rgba(106,16,144,0.15);
+    }
+    .hookah-item:last-child { border-bottom: none; }
+
+    /* ── IMAGES SECTION ── */
+    .menu-images { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+    .menu-image-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .menu-image-card img {
+      width: 100%;
+      display: block;
+      border-radius: var(--radius);
+    }
+    .menu-image-title {
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--gold2);
+      text-align: center;
+    }
+
+    /* ── PRICE RANGE ── */
+    .price-range {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--gold2);
+      white-space: nowrap;
+      background: rgba(200,134,10,0.12);
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid rgba(200,134,10,0.3);
+    }
+
+    /* ── BADGE ── */
+    .badge {
+      font-size: 0.65rem;
+      background: rgba(200,134,10,0.2);
+      color: var(--gold3);
+      padding: 2px 7px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-left: 6px;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 20px 0;
+    }
+
+    /* ── OFFLINE TOAST ── */
+    #offline-toast {
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(200,134,10,0.95);
+      color: #fff;
+      padding: 10px 22px;
+      border-radius: 24px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 999;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    /* ── SCROLLTOP BTN ── */
+    #scrolltop {
+      display: none;
+      position: fixed;
+      bottom: 24px;
+      right: 18px;
+      width: 44px;
+      height: 44px;
+      background: var(--gold);
+      border-radius: 50%;
+      border: none;
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      z-index: 998;
+      box-shadow: 0 4px 16px rgba(200,134,10,0.5);
+      align-items: center;
+      justify-content: center;
+    }
+    #scrolltop.show { display: flex; }
+
+    /* ── FISH PRICE NOTE ── */
+    .fish-note {
+      font-size: 0.72rem;
+      color: var(--text3);
+      background: rgba(200,134,10,0.08);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      border-left: 3px solid var(--gold);
+      line-height: 1.5;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 360px) {
+      .set-grid, .hookah-grid { grid-template-columns: 1fr; }
+      .site-header h1 { font-size: 1.3rem; }
+    }
+    @media (min-width: 500px) {
+      .set-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <h1>🍽️ Restoran Menyusu</h1>
+  <p>Keyfiyyətli Azerbaycan Mətbəxi</p>
+</header>
+
+<div class="nav-wrapper" id="navWrapper">
+  <div class="nav-tabs" id="navTabs">
+    <div class="nav-tab active" data-section="setler">🎁 Set Menyular</div>
+    <div class="nav-tab" data-section="qelyancay">🌿 Çay &amp; Qəlyan</div>
+    <div class="nav-tab" data-section="kabablar">🥩 Kabablar</div>
+    <div class="nav-tab" data-section="qazan">🫕 Qazan</div>
+    <div class="nav-tab" data-section="tava">🍳 Tava</div>
+    <div class="nav-tab" data-section="salatlar">🥗 Salatlar</div>
+    <div class="nav-tab" data-section="ickiler">🥤 İçkilər</div>
+    <div class="nav-tab" data-section="cerezler">🥜 Çərəzlər</div>
+    <div class="nav-tab" data-section="qelyannov">💨 Qəlyanlar</div>
+    <div class="nav-tab" data-section="seher">🌅 Səhər</div>
+    <div class="nav-tab" data-section="fastfood">🍔 Fast Food</div>
+    <div class="nav-tab" data-section="sorbalar">🍲 Şorbalar</div>
+    <div class="nav-tab" data-section="menus">📸 Menyu Şəkilləri</div>
+  </div>
+</div>
+
+<main>
+
+  <!-- ══════════════════════════════════════════
+       SETLER
+  ══════════════════════════════════════════ -->
+  <section class="section active" id="setler">
+
+    <div class="cat-header" style="margin-top:8px;">
+      <span class="cat-icon">🎁</span>
+      <h2>Kabab Set Menyular</h2>
+      <div class="cat-line"></div>
+    </div>
+    <p style="font-size:0.78rem;color:var(--text3);margin-bottom:14px;padding:0 2px;">Setlər müəyyən nəfər sayına görə hazırlanır. Daxil olan məhsulları görmək üçün karta toxunun.</p>
+
+    <div class="set-grid" id="setGrid">
+
+      <!-- SET 14 -->
+      <div class="set-card" id="set14card" onclick="toggleSet('set14')">
+        <div class="set-card-header">
+          <h3>SET 14</h3>
+          <p>2 nəfərlik</p>
+          <span class="set-card-price">14 AZN</span>
+        </div>
+        <div class="set-card-items" id="set14" style="display:none;">
+          <div class="set-item-row"><span class="set-item-name">Lülə kabab</span><span class="set-item-qty">1 şiş</span></div>
+          <div class="set-item-row"><span class="set-item-name">Toyuq kababı</span><span class="set-item-qty">1 şiş</span></div>
+          <div class="set-item-row"><span class="set-item-name">Kartof lüləsi</span><span class="set-item-qty">1 şiş</span></div>
+          <div class="set-item-row"><span class="set-item-name">Pepsi</span><span class="set-item-qty">1 L</span></div>
+          <div class="set-item-row"><span class="set-item-name">Aciko</span><span class="set-item-qty">—</span></div>
+          <div class="set-item-row"><span class="set-item-name">Süzmə</span><span class="set-item-qty">—</span></div>
+          <div class="set-item-row"><span class="set-item-name">Tərəvəz salatı</span><span class="set-item-qty">—</span></div>
+          <div class="set-item-row"><span class="set-item-name">Çörək</span><span class="set-item-qty">1 pors</span></div>
+        </div>
+      </div>
+
+      <!-- SET 30 -->
+      <div class="set-card" id="set30card" onclick="toggleSet('set30')">
+        <div class="set-card-header">
+          <h3>SET 30</h3>
+          <p>3 nəfərlik</p>
+          <span class="set-card-price">30 AZN</span>
+        </div>
+        <div class="set-card-items" id="set30" style="display:none;">
+          <div class="set-item-row"><span class="set-item-name">Tikə kabab</span><span class="set-item-qty">1 şiş</span></div>
+          <div class="set-item-row"><span class="set-item-name">Lülə kabab</span><span class="set-item-qty">2 şiş</span></div>
+          <div class="set-item-row"><span class="set-item-name">Toyuq kababı</span><span class="set-item-qty">2 şiş</span></div>
+          <div class="set-item-row"><span class="set-item-name">Kartof lüləsi</span><span class="set-item-qty">2 şiş</span></div>
+          <div class="set-item-row"><span class="set-item-name">Aciko</span><span class="set-item-qty">—</span></div>
+          <div class="set-item-row"><span class="set-item-name">Süzmə</span><span class="set-item-qty">—</span></div>
+          <div class="set-item-row"><span class="set-item-name">Paytaxt salatı</span><span class="set-item-qty">—</span></div>
+          <div class="set-item-row"><span class="set-item-name">Tərəvəz salatı</span><span class="set-item-qty">—</span></div>
+          <div class="set-item-row"><span class="set-item-name">Çörək</span><span class="set-item-qty">1 pors</span></div>
+          <div class="set-item-row"><span class="set-item-name">Pepsi</span><span class="set-item-qty">1 lt</span></div>
+          <div class="set-item-row"><span class="set-item-name">Qəlyan</span><span class="set-item-qty">1 ədəd</span></div>
+          <div class="set-item-row"><span class="set-item-name">Çay</span><span class="set-item-qty">1 çaynik</span></div>
+        </div>
+      </div>
+
+      <!-- SET 45 -->
+      <div class="set-card" id="set45card" onclick="toggleSet('set45')">
+        <div class="set-card-header">
+          <h3>SET 45</h3>
+          <p>4 nəfərlik</p>
+          <span class="set-card-price">45 AZN</span>
+        </div>
+        <div class="set-card-items" id="set45" style="display:none;">
+          <div class="set-item-row"><span class="set-item-name">Tikə kabab</span><span class="set-item-qty">2 şiş</span></div>
+          <div class="set-item-row"><span class="set-item-name">Lülə kabab</span><span class="set-item-qty">2 şiş</span></div>
+          <div class="set-item-row"><span class="set-item-name">Toyuq kababı</span><span class="set-item-qty">2 şiş</span></div>
+          <div class="set-item-row"><span class="set-item-name">Kartof lüləsi</span><span class="set-item-qty">2 şiş</span></div>
+          <div class="set-item-row"><span class="set-item-name">Aciko</span><span class="set-item-qty">—</span></div>
+          <div class="set-item-row"><span class="set-item-name">Süzmə</span><span class="set-item-qty">—</span></div>
+          <div class="set-item-row"><span class="set-item-name">Tərəvəz salatı</span><span class="set-item-qty">—</span></div>
+          <div class="set-item-row"><span class="set-item-name">Paytaxt salatı</span><span class="set-item-qty">—</span></div>
+          <div class="set-item-row"><span class="set-item-name">Pendir assorti</span><span class="set-item-qty">—</span></div>
+          <div class="set-item-row"><span class="set-item-name">Çörək</span><span class="set-item-qty">1 pors</span></div>
+          <div class="set-item-row"><span class="set-item-name">Pepsi</span><span class="set-item-qty">2 lt</span></div>
+          <div class="set-item-row"><span class="set-item-name">Qəlyan</span><span class="set-item-qty">1 ədəd</span></div>
+          <div class="set-item-row"><span class="set-item-name">Çay</span><span class="set-item-qty">1 çaynik</span></div>
+          <div class="set-item-row"><span class="set-item-name">Fıstıq</span><span class="set-item-qty">—</span></div>
+          <div class="set-item-row"><span class="set-item-name">Qara kişmiş</span><span class="set-item-qty">—</span></div>
+        </div>
+      </div>
+
+      <!-- SET 70 -->
+      <div class="set-card" id="set70card" onclick="toggleSet('set70')">
+        <div class="set-card-header">
+          <h3>SET 70</h3>
+          <p>5 nəfərlik</p>
+          <span class="set-card-price">70 AZN</span>
+        </div>
+        <div class="set-card-items" id="set70" style="display:none;">
+          <div class="set-item-row"><span class="set-item-name">Tikə kabab</span><span class="set-item-qty">3 şiş</span></div>
+          <div class="set-item-row"><span class="set-item-name">Lülə kabab</span><span class="set-item-qty">3 şiş</span></div>
+          <div class="set-item-row"><span class="set-item-name">Toyuq kababı</span><span class="set-item-qty">3 şiş</span></div>
+          <div class="set-item-row"><span class="set-item-name">Kartof lüləsi</span><span class="set-item-qty">3 şiş</span></div>
+          <div class="set-item-row"><span class="set-item-name">Kartof çipsi</span><span class="set-item-qty">1 şiş</span></div>
+          <div class="set-item-row"><span class="set-item-name">Aciko</span><span class="set-item-qty">—</span></div>
+          <div class="set-item-row"><span class="set-item-name">Süzmə</span><span class="set-item-qty">—</span></div>
+          <div class="set-item-row"><span class="set-item-name">Paytaxt salatı</span><span class="set-item-qty">—</span></div>
+          <div class="set-item-row"><span class="set-item-name">Tərəvəz salatı</span><span class="set-item-qty">—</span></div>
+          <div class="set-item-row"><span class="set-item-name">Pendir assorti</span><span class="set-item-qty">—</span></div>
+          <div class="set-item-row"><span class="set-item-name">Blincik</span><span class="set-item-qty">5 ədəd</span></div>
+          <div class="set-item-row"><span class="set-item-name">Kələm salatı</span><span class="set-item-qty">—</span></div>
+          <div class="set-item-row"><span class="set-item-name">Çörək</span><span class="set-item-qty">2 ədəd</span></div>
+          <div class="set-item-row"><span class="set-item-name">Pepsi</span><span class="set-item-qty">1 lt</span></div>
+          <div class="set-item-row"><span class="set-item-name">Qəlyan</span><span class="set-item-qty">2 ədəd</span></div>
+          <div class="set-item-row"><span class="set-item-name">Çay</span><span class="set-item-qty">2 çaynik</span></div>
+          <div class="set-item-row"><span class="set-item-name">Mürəbbə</span><span class="set-item-qty">—</span></div>
+        </div>
+      </div>
+
+    </div>
+    <p style="font-size:0.72rem;color:var(--text3);text-align:center;margin-top:4px;">👆 Karta toxunun — daxil olan məhsulları görün</p>
+
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       ÇAY & QƏLYAN SETLƏRİ
+  ══════════════════════════════════════════ -->
+  <section class="section" id="qelyancay">
+
+    <div class="cat-header" style="margin-top:8px;">
+      <span class="cat-icon">🌿</span>
+      <h2>Çay &amp; Qəlyan Setləri</h2>
+      <div class="cat-line"></div>
+    </div>
+    <p style="font-size:0.78rem;color:var(--text3);margin-bottom:14px;padding:0 2px;">Çay və qəlyan kombinasiyaları. Karta toxunaraq məhsulları görün.</p>
+
+    <div class="hookah-grid">
+
+      <div class="hookah-card">
+        <div class="hookah-header">
+          <h3>SET 1</h3>
+          <span class="hookah-price">6 AZN</span>
+        </div>
+        <div class="hookah-items">
+          <div class="hookah-item">🍵 Çay (1)</div>
+          <div class="hookah-item">🍓 Mürəbbə</div>
+          <div class="hookah-item">🍋 Limon</div>
+          <div class="hookah-item">🖤 Qara tum</div>
+        </div>
+      </div>
+
+      <div class="hookah-card">
+        <div class="hookah-header">
+          <h3>SET 2</h3>
+          <span class="hookah-price">11 AZN</span>
+        </div>
+        <div class="hookah-items">
+          <div class="hookah-item">🍵 Çay (1)</div>
+          <div class="hookah-item">🍋 Limon</div>
+          <div class="hookah-item">🖤 Qara tum</div>
+          <div class="hookah-item">🥐 Rulet</div>
+          <div class="hookah-item">💨 Qəlyan</div>
+        </div>
+      </div>
+
+      <div class="hookah-card">
+        <div class="hookah-header">
+          <h3>SET 3</h3>
+          <span class="hookah-price">16 AZN</span>
+        </div>
+        <div class="hookah-items">
+          <div class="hookah-item">🍵 Çay (2)</div>
+          <div class="hookah-item">🍋 Limon</div>
+          <div class="hookah-item">🥜 Fıstıq</div>
+          <div class="hookah-item">🍇 Qara kişmiş</div>
+          <div class="hookah-item">🖤 Qara tum</div>
+          <div class="hookah-item">🍓 Mürəbbə</div>
+          <div class="hookah-item">💨 Qəlyan</div>
+        </div>
+      </div>
+
+      <div class="hookah-card">
+        <div class="hookah-header">
+          <h3>SET 4</h3>
+          <span class="hookah-price">22 AZN</span>
+        </div>
+        <div class="hookah-items">
+          <div class="hookah-item">🍵 Çay limitsiz</div>
+          <div class="hookah-item">🍋 Limon</div>
+          <div class="hookah-item">🍫 Şokolad</div>
+          <div class="hookah-item">💨 Qəlyan (2) südlü</div>
+        </div>
+      </div>
+
+      <div class="hookah-card">
+        <div class="hookah-header">
+          <h3>SET 5</h3>
+          <span class="hookah-price">24 AZN</span>
+        </div>
+        <div class="hookah-items">
+          <div class="hookah-item">🍵 Çay (3)</div>
+          <div class="hookah-item">🍋 Limon</div>
+          <div class="hookah-item">🍓 Mürəbbə</div>
+          <div class="hookah-item">🥜 Fıstıq</div>
+          <div class="hookah-item">🌰 Fındıq</div>
+          <div class="hookah-item">🍇 Qara kişmiş</div>
+          <div class="hookah-item">🥐 Rulet</div>
+          <div class="hookah-item">🍫 Şokolad</div>
+          <div class="hookah-item">💨 Qəlyan (1)</div>
+          <div class="hookah-item">🍊 Qreyfrut</div>
+        </div>
+      </div>
+
+      <div class="hookah-card">
+        <div class="hookah-header">
+          <h3>SET 6</h3>
+          <span class="hookah-price">35 AZN</span>
+        </div>
+        <div class="hookah-items">
+          <div class="hookah-item">🍵 Çay (5)</div>
+          <div class="hookah-item">🍋 Limon</div>
+          <div class="hookah-item">🍓 Mürəbbə</div>
+          <div class="hookah-item">🥐 Rulet</div>
+          <div class="hookah-item">🍑 Meyvə</div>
+          <div class="hookah-item">🖤 Qara tum</div>
+          <div class="hookah-item">⬜ Ağ tum</div>
+          <div class="hookah-item">🍫 Şokolad</div>
+          <div class="hookah-item">💨 Qəlyan (1)</div>
+          <div class="hookah-item">🍊 Qreyfrut</div>
+        </div>
+      </div>
+
+      <div class="hookah-card">
+        <div class="hookah-header">
+          <h3>SET 7</h3>
+          <span class="hookah-price">35 AZN</span>
+        </div>
+        <div class="hookah-items">
+          <div class="hookah-item">🍵 Çay limitsiz</div>
+          <div class="hookah-item">🍋 Limon</div>
+          <div class="hookah-item">🍫 Şokolad</div>
+          <div class="hookah-item">🍓 Mürəbbə</div>
+          <div class="hookah-item">🥐 Rulet</div>
+          <div class="hookah-item">🌰 Fındıq</div>
+          <div class="hookah-item">🥜 Fıstıq</div>
+          <div class="hookah-item">🍇 Qara kişmiş</div>
+          <div class="hookah-item">🥤 Pepsi 2L</div>
+          <div class="hookah-item">🍑 Meyvə</div>
+          <div class="hookah-item">💨 Qəlyan (1)</div>
+          <div class="hookah-item">🍊 Qreyfrut</div>
+        </div>
+      </div>
+
+      <div class="hookah-card">
+        <div class="hookah-header">
+          <h3>SET 8</h3>
+          <span class="hookah-price">40 AZN</span>
+        </div>
+        <div class="hookah-items">
+          <div class="hookah-item">🍵 Çay limitsiz</div>
+          <div class="hookah-item">🍋 Limon</div>
+          <div class="hookah-item">🍓 Mürəbbə</div>
+          <div class="hookah-item">🥐 Rulet</div>
+          <div class="hookah-item">🍑 Meyvə</div>
+          <div class="hookah-item">🥜 Fıstıq</div>
+          <div class="hookah-item">🌰 Fındıq</div>
+          <div class="hookah-item">🍇 Qara Kişmiş</div>
+          <div class="hookah-item">🍫 Şokolad</div>
+          <div class="hookah-item">🖤 Qara tum</div>
+          <div class="hookah-item">💨 Qəlyan (2) südlü</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       KABABLAR
+  ══════════════════════════════════════════ -->
+  <section class="section" id="kabablar">
+
+    <div class="cat-header" style="margin-top:8px;">
+      <span class="cat-icon">🥩</span>
+      <h2>Kabablar</h2>
+      <div class="cat-line"></div>
+    </div>
+
+    <div class="menu-item"><div class="item-info"><div class="item-name">Basdırma kabab</div></div><span class="item-price">7 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Lülə kabab</div></div><span class="item-price">5.5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Tikə kabab</div></div><span class="item-price">7 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Döymə kabab</div></div><span class="item-price">6 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Toyuq kabab</div></div><span class="item-price">4.5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Ciyər kabab</div></div><span class="item-price">5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Kartof lülə</div></div><span class="item-price">2 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Kartof çipsi</div></div><span class="item-price">2 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Antirikot kababı</div></div><span class="item-price">8 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Tərəvəz kababı</div></div><span class="price-range">1.5 / 3 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Şapalaq kababı</div></div><span class="item-price">10 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Xan kababı</div></div><span class="item-price">7 AZN</span></div>
+
+    <div class="cat-header">
+      <span class="cat-icon">🍳</span>
+      <h2>Sac Yeməkləri</h2>
+      <div class="cat-line"></div>
+    </div>
+
+    <div class="menu-item"><div class="item-info"><div class="item-name">Quzu sacı</div><div class="item-desc">2 nəfərlik</div></div><span class="item-price">19 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Toyuq sacı</div><div class="item-desc">2 nəfərlik</div></div><span class="item-price">13 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Çolpa sacı</div></div><span class="item-price">18 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">İçalat sacı</div></div><span class="item-price">14 AZN</span></div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       QAZAN YEMƏKLƏRİ
+  ══════════════════════════════════════════ -->
+  <section class="section" id="qazan">
+
+    <div class="cat-header" style="margin-top:8px;">
+      <span class="cat-icon">🫕</span>
+      <h2>Qazan Yeməkləri</h2>
+      <div class="cat-line"></div>
+    </div>
+
+    <div class="menu-item"><div class="item-info"><div class="item-name">Cücə plov (Ləvəngi)</div></div><span class="item-price">4.5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Şüyüd plov</div></div><span class="item-price">2 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Boranı plov</div><div class="item-desc">Sifarişlə</div></div><span class="item-price">2 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Özbək plov</div></div><span class="item-price">4.5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Lərgə plov</div><div class="item-desc">Sifarişlə</div></div><span class="item-price">2 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Paxla plov</div><div class="item-desc">Sifarişlə</div></div><span class="item-price">2 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Şah plov</div><div class="item-desc">Sifarişlə</div></div><span class="item-price">10 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Kartof plov</div><div class="item-desc">Sifarişlə</div></div><span class="item-price">2 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Qreçka</div></div><span class="item-price">2 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Spagetti</div></div><span class="item-price">2 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Püre</div></div><span class="item-price">1.8 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Turşu kabab</div></div><span class="price-range">2.7 / 4.5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Şirin-qovurma</div></div><span class="price-range">2.7 / 4.5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Qulyaş</div></div><span class="price-range">2.5 / 4.5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Kotlet (mal əti)</div></div><span class="item-price">1.2 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Kotlet (toyuq əti)</div></div><span class="item-price">1.1 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Toyuq çığırtması</div></div><span class="price-range">2.5 / 4.5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Yarpaq dolması</div></div><span class="price-range">2.5 / 5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">3 Bacı dolması</div></div><span class="item-price">5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Çolpa ləvəngi</div></div><span class="item-price">15 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Çolpa soyutma</div></div><span class="item-price">15 AZN</span></div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       TAVA YEMƏKLƏRİ
+  ══════════════════════════════════════════ -->
+  <section class="section" id="tava">
+
+    <div class="cat-header" style="margin-top:8px;">
+      <span class="cat-icon">🍳</span>
+      <h2>Tava Yeməkləri</h2>
+      <div class="cat-line"></div>
+    </div>
+
+    <div class="menu-item"><div class="item-info"><div class="item-name">Can əti Qaymaqda</div><div class="item-desc">2 nəfərlik</div></div><span class="item-price">19 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Can əti qovurma</div><div class="item-desc">2 nəfərlik</div></div><span class="item-price">17 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Quzu qovurma</div><div class="item-desc">2 nəfərlik</div></div><span class="item-price">17 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Çolpa qovurma</div></div><span class="item-price">16 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">İmisli qovurması</div></div><span class="item-price">5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Cızbız</div></div><span class="item-price">4.5 AZN</span></div>
+
+    <div class="cat-header">
+      <span class="cat-icon">🐟</span>
+      <h2>Balıq (Qiymət soruşun)</h2>
+      <div class="cat-line"></div>
+    </div>
+    <div class="fish-note">🐟 Balıq qiymətləri mövsüm və çəkiyə görə dəyişir. Aktual qiymət üçün zəhmət olmasa ofisiantdan soruşun.</div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Kütüm</div></div><span class="item-price-dash">Soruşun</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Ağsol-Qarasol</div></div><span class="item-price-dash">Soruşun</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Sazan</div></div><span class="item-price-dash">Soruşun</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Farel</div></div><span class="item-price-dash">Soruşun</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Balıq sırdağı</div></div><span class="item-price-dash">Soruşun</span></div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       SALATLAR & SOYUQ QƏLYANALTILAR
+  ══════════════════════════════════════════ -->
+  <section class="section" id="salatlar">
+
+    <div class="cat-header" style="margin-top:8px;">
+      <span class="cat-icon">🥗</span>
+      <h2>Salatlar &amp; Qəlyanaltilar</h2>
+      <div class="cat-line"></div>
+    </div>
+
+    <div class="menu-item"><div class="item-info"><div class="item-name">Pomidor Xiyar</div></div><span class="price-range">1.2 / 3 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Pendir sadə</div></div><span class="item-price">1.8 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Pendir assorti</div></div><span class="item-price">3 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Toyuq salatı</div></div><span class="item-price">2.5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Mimoza salatı</div><div class="item-desc">Mövsümü</div></div><span class="item-price">3 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Paytaxt salatı</div></div><span class="item-price">2 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Kələm salatı</div></div><span class="item-price">2 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Leço salatı</div></div><span class="item-price">2.5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Blincik</div></div><span class="item-price">1 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Şoraba</div></div><span class="price-range">1 / 3 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Qatıqlı tərə</div></div><span class="item-price">2.2 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Badımcan pətəsi</div></div><span class="item-price">2.2 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Tərəvəz qarışığı</div></div><span class="price-range">1 / 3 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Göyərti qarışıq</div></div><span class="price-range">1 / 3 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Aciko</div></div><span class="item-price">1.5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Süzmə</div></div><span class="item-price">1.5 AZN</span></div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       İÇKİLƏR
+  ══════════════════════════════════════════ -->
+  <section class="section" id="ickiler">
+
+    <div class="cat-header" style="margin-top:8px;">
+      <span class="cat-icon">🥤</span>
+      <h2>Soyuq İçkilər</h2>
+      <div class="cat-line"></div>
+    </div>
+
+    <div class="menu-item"><div class="item-info"><div class="item-name">Pepsi-kola</div><div class="item-desc">1 litr</div></div><span class="item-price">2.5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Pepsi-kola</div><div class="item-desc">Bakal</div></div><span class="item-price">0.8 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Kompot</div></div><span class="price-range">2 – 3 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Meyvə şirəsi</div></div><span class="item-price">2.3 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Ayran</div><div class="item-desc">1 litr</div></div><span class="item-price">2.2 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Ayran</div><div class="item-desc">Bakal</div></div><span class="item-price">2.2 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Sirab (qazlı)</div></div><span class="item-price">1.9 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Sirab (qazsız)</div></div><span class="item-price">1.9 AZN</span></div>
+
+    <div class="cat-header">
+      <span class="cat-icon">☕</span>
+      <h2>İsti İçkilər</h2>
+      <div class="cat-line"></div>
+    </div>
+
+    <div class="menu-item"><div class="item-info"><div class="item-name">Çay</div><div class="item-desc">Çaynik</div></div><span class="item-price">1.5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Çay</div><div class="item-desc">1 stəkan taraş</div></div><span class="item-price">0.5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Kofe</div></div><span class="item-price">1 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Kappuçino</div></div><span class="price-range">1.5 – 3 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Latte</div></div><span class="price-range">1 – 3 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">İsti şokolad</div></div><span class="item-price">2 AZN</span></div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       ÇƏRƏZLƏR
+  ══════════════════════════════════════════ -->
+  <section class="section" id="cerezler">
+
+    <div class="cat-header" style="margin-top:8px;">
+      <span class="cat-icon">🥜</span>
+      <h2>Çərəzlər</h2>
+      <div class="cat-line"></div>
+    </div>
+
+    <div class="menu-item"><div class="item-info"><div class="item-name">Fındıq</div></div><span class="item-price">2 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Fıstıq</div></div><span class="item-price">1.5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Qara kişmiş</div></div><span class="item-price">2 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Qara tum</div></div><span class="item-price">1.2 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Ağ-qara tum</div></div><span class="item-price">1.5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Qoz ləpəsi</div></div><span class="item-price">3.5 AZN</span></div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       QƏLYANLAR
+  ══════════════════════════════════════════ -->
+  <section class="section" id="qelyannov">
+
+    <div class="cat-header" style="margin-top:8px;">
+      <span class="cat-icon">💨</span>
+      <h2>Qəlyanlar</h2>
+      <div class="cat-line"></div>
+    </div>
+
+    <div class="menu-item"><div class="item-info"><div class="item-name">Qəlyan (çaşkada)</div></div><span class="item-price">9 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Qəlyan (almada)</div></div><span class="item-price">14 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Qəlyan (qreyfrutda)</div></div><span class="item-price">15 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Qəlyan (ananasda)</div></div><span class="item-price">18 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Qəlyan (qarpızda)</div></div><span class="item-price">20 AZN</span></div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       SƏHƏR YEMƏKLƏRİ
+  ══════════════════════════════════════════ -->
+  <section class="section" id="seher">
+
+    <div class="cat-header" style="margin-top:8px;">
+      <span class="cat-icon">🌅</span>
+      <h2>Səhər Yeməkləri</h2>
+      <div class="cat-line"></div>
+    </div>
+
+    <div class="menu-item"><div class="item-info"><div class="item-name">Yumurta qlazok</div></div><span class="price-range">2.2 / 3.5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Yumurta pomidor</div></div><span class="price-range">2.2 / 3.5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Yumurta pomidor sosiska 3in1</div></div><span class="price-range">2.5 / 3.8 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Yumurta pomidor holland pendiri kolbasa 4in1</div></div><span class="item-price">4.5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Tava kababı (yumurta kotlet)</div></div><span class="item-price">4.5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Yumurta (sosiska kolbasa)</div></div><span class="price-range">2.5 / 3.5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Yumurta qaynadılmış</div></div><span class="item-price">0.9 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Sosiska (1 ədəd)</div></div><span class="item-price">1 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Yağ-Pendir-Çay-Çörək</div></div><span class="item-price">3 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Bal</div></div><span class="item-price">2 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Qaymaq</div></div><span class="item-price">2 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Bal (yağ və ya qaymaq)</div></div><span class="item-price">3 AZN</span></div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       FAST FOOD
+  ══════════════════════════════════════════ -->
+  <section class="section" id="fastfood">
+
+    <div class="cat-header" style="margin-top:8px;">
+      <span class="cat-icon">🍔</span>
+      <h2>Fast Food</h2>
+      <div class="cat-line"></div>
+    </div>
+
+    <div class="menu-item"><div class="item-info"><div class="item-name">Kartof fri</div></div><span class="item-price">2.5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Naggets</div></div><span class="item-price">5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Burger ət</div></div><span class="item-price">6 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Burger toyuq</div></div><span class="item-price">5 AZN</span></div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       ŞORBALAR
+  ══════════════════════════════════════════ -->
+  <section class="section" id="sorbalar">
+
+    <div class="cat-header" style="margin-top:8px;">
+      <span class="cat-icon">🍲</span>
+      <h2>Şorbalar</h2>
+      <div class="cat-line"></div>
+    </div>
+
+    <div class="menu-item"><div class="item-info"><div class="item-name">Mərci</div></div><span class="item-price">2.2 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Dovğa</div></div><span class="item-price">2.5 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Borş</div></div><span class="item-price">2.8 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Toyuq supu</div></div><span class="item-price">2.6 AZN</span></div>
+    <div class="menu-item"><div class="item-info"><div class="item-name">Tərəvəz supu</div></div><span class="item-price">2.6 AZN</span></div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       MENYU ŞƏKİLLƏRİ
+  ══════════════════════════════════════════ -->
+  <section class="section" id="menus">
+
+    <div class="cat-header" style="margin-top:8px;">
+      <span class="cat-icon">📸</span>
+      <h2>Menyu Şəkilləri</h2>
+      <div class="cat-line"></div>
+    </div>
+    <p style="font-size:0.78rem;color:var(--text3);margin-bottom:14px;">Tam menyu şəkillərini aşağıda görə bilərsiniz. Böyütmək üçün şəkilə toxunun.</p>
+
+    <div class="menu-images">
+      <div class="menu-image-card">
+        <div class="menu-image-title">🎁 Kabab Set Menyular (SET 14 – SET 70)</div>
+        <img src="images/menu1.jpg" alt="Kabab Set Menyular" loading="lazy" onclick="openImg(this)" style="cursor:zoom-in;" />
+      </div>
+      <div class="menu-image-card">
+        <div class="menu-image-title">🌿 Çay &amp; Qəlyan Setləri (SET 1 – SET 8)</div>
+        <img src="images/menu2.jpg" alt="Cay Qelyan Setleri" loading="lazy" onclick="openImg(this)" style="cursor:zoom-in;" />
+      </div>
+      <div class="menu-image-card">
+        <div class="menu-image-title">🫕 Qazan, İçkilər, Çərəzlər &amp; Qəlyanlar</div>
+        <img src="images/menu3.jpg" alt="Qazan Yemekleri" loading="lazy" onclick="openImg(this)" style="cursor:zoom-in;" />
+      </div>
+      <div class="menu-image-card">
+        <div class="menu-image-title">🥩 Tava, Kabablar, Salatlar &amp; Səhər</div>
+        <img src="images/menu4.jpg" alt="Tava Kabab Sac" loading="lazy" onclick="openImg(this)" style="cursor:zoom-in;" />
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<!-- Scroll to top button -->
+<button id="scrolltop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Yuxarı qayıt">▲</button>
+
+<!-- Offline toast -->
+<div id="offline-toast">📵 Offline rejimdə işləyirsiniz</div>
+
+<!-- Lightbox overlay -->
+<div id="lightbox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:9999;align-items:center;justify-content:center;cursor:zoom-out;" onclick="closeLightbox()">
+  <img id="lightbox-img" style="max-width:98vw;max-height:96vh;object-fit:contain;border-radius:8px;" alt="Menyu" />
+</div>
+
+<script>
+  // ── TAB NAVIGATION ──
+  const tabs = document.querySelectorAll('.nav-tab');
+  const sections = document.querySelectorAll('.section');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.section;
+      tabs.forEach(t => t.classList.remove('active'));
+      sections.forEach(s => s.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(target).classList.add('active');
+      window.scrollTo({top: 0, behavior: 'smooth'});
+
+      // scroll tab into view
+      tab.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
+    });
+  });
+
+  // ── SET CARD TOGGLE ──
+  function toggleSet(id) {
+    const el = document.getElementById(id);
+    const card = document.getElementById(id + 'card');
+    const isOpen = el.style.display !== 'none';
+    el.style.display = isOpen ? 'none' : 'block';
+    card.classList.toggle('expanded', !isOpen);
+  }
+
+  // ── SCROLL TO TOP ──
+  const scrollBtn = document.getElementById('scrolltop');
+  window.addEventListener('scroll', () => {
+    scrollBtn.classList.toggle('show', window.scrollY > 300);
+  }, {passive: true});
+
+  // ── LIGHTBOX ──
+  function openImg(img) {
+    const lb = document.getElementById('lightbox');
+    document.getElementById('lightbox-img').src = img.src;
+    lb.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox() {
+    document.getElementById('lightbox').style.display = 'none';
+    document.body.style.overflow = '';
+  }
+
+  // ── OFFLINE DETECTION ──
+  function showOffline() {
+    const t = document.getElementById('offline-toast');
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 3000);
+  }
+  window.addEventListener('offline', showOffline);
+
+  // ── SERVICE WORKER ──
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
